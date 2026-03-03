@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Question Unlock</title>
+
+<style>
+
+body{
+margin:0;
+background:#0e1d2e;
+color:#f4f4f4;
+font-family:Arial, Helvetica, sans-serif;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+height:100vh;
+overflow:hidden;
+}
+
+h1{
+color:#ff6400;
+margin-bottom:10px;
+}
+
+#safe{
+background:#13283f;
+padding:30px;
+border-radius:20px;
+box-shadow:0 0 30px rgba(0,0,0,0.5);
+max-width:900px;
+text-align:center;
+}
+
+#lockedSentence{
+font-size:1.6rem;
+letter-spacing:3px;
+margin-bottom:20px;
+min-height:60px;
+}
+
+.word-panel{
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+gap:10px;
+margin-top:20px;
+}
+
+.word{
+background:#ff6400;
+color:#0e1d2e;
+padding:8px 14px;
+border-radius:10px;
+cursor:pointer;
+transition:0.2s;
+}
+
+.word:hover{
+transform:scale(1.1);
+}
+
+.error{
+animation:shake 0.3s;
+}
+
+@keyframes shake{
+0%{transform:translateX(0)}
+25%{transform:translateX(-5px)}
+50%{transform:translateX(5px)}
+75%{transform:translateX(-5px)}
+100%{transform:translateX(0)}
+}
+
+.unlocked{
+box-shadow:0 0 25px #ff6400;
+}
+
+button{
+margin-top:15px;
+background:#ff6400;
+color:#0e1d2e;
+border:none;
+padding:8px 16px;
+border-radius:10px;
+cursor:pointer;
+font-weight:bold;
+}
+
+button:hover{
+opacity:0.85;
+}
+
+</style>
+</head>
+<body>
+
+<h1>🔐 Question Unlock</h1>
+
+<div id="safe">
+<div id="lockedSentence"></div>
+<div class="word-panel" id="wordPanel"></div>
+<button onclick="nextQuestion()">Next ➜</button>
+</div>
+
+<script>
+
+const questions = [
+
+"If your vacation was a color what color would it be Why",
+
+"If you could describe your current mood in three words what are they",
+
+"If you had one extra free day every week what would you do",
+
+"What song describes your life right now",
+
+"If you could travel anywhere next month where would you go"
+
+];
+
+let current=0;
+let progressIndex=0;
+let words=[];
+
+function loadQuestion(){
+
+progressIndex=0;
+
+const sentence = questions[current].split(" ");
+words=[...sentence];
+
+document.getElementById("lockedSentence").innerHTML = "_ ".repeat(sentence.length);
+document.getElementById("lockedSentence").classList.remove("unlocked");
+
+let shuffled=shuffle([...sentence]);
+
+const panel=document.getElementById("wordPanel");
+panel.innerHTML="";
+
+shuffled.forEach(word=>{
+let div=document.createElement("div");
+div.className="word";
+div.textContent=word;
+div.onclick=()=>checkWord(word,div);
+panel.appendChild(div);
+});
+
+}
+
+function checkWord(word,element){
+
+if(word===words[progressIndex]){
+
+progressIndex++;
+element.style.visibility="hidden";
+
+let display="";
+for(let i=0;i<progressIndex;i++){
+display+=words[i]+" ";
+}
+display+="_ ".repeat(words.length-progressIndex);
+
+document.getElementById("lockedSentence").innerHTML=display;
+
+if(progressIndex===words.length){
+completeSentence();
+}
+
+}else{
+document.getElementById("safe").classList.add("error");
+setTimeout(()=>{
+document.getElementById("safe").classList.remove("error");
+},300);
+}
+}
+
+function completeSentence(){
+
+document.getElementById("lockedSentence").innerHTML = questions[current] + "?";
+document.getElementById("lockedSentence").classList.add("unlocked");
+
+let utterance=new SpeechSynthesisUtterance(questions[current]+"?");
+utterance.lang="en-US";
+utterance.rate=0.95;
+speechSynthesis.speak(utterance);
+}
+
+function nextQuestion(){
+if(current<questions.length-1){
+current++;
+loadQuestion();
+}
+}
+
+function shuffle(arr){
+return arr.sort(()=>Math.random()-0.5);
+}
+
+loadQuestion();
+
+</script>
+</body>
+</html>
